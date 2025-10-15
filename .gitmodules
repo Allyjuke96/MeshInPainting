@@ -1,0 +1,9 @@
+[submodule "third_party/MeshAnythingV2"]
+	path = third_party/MeshAnythingV2
+	url = https://github.com/buaacyw/MeshAnythingV2.git
+[submodule "third_party/foundation-model-stack"]
+	path = third_party/foundation-model-stack
+	url = https://github.com/foundation-model-stack/foundation-model-stack.git
+[submodule "third_party/fms-extras"]
+	path = third_party/fms-extras
+	url = https://github.com/DerKleineLi/fms-extras.git

@@ -1,0 +1,4 @@
+# training dataset are defined here
+*
+!.gitignore
+!obj_folder_dataset.py
