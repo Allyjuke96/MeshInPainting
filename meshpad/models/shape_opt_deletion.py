@@ -28,7 +28,7 @@ class ShapeOPTConfig(OPTConfig):
     model_type = "shape_opt"
 
 
-# adapted from third_party/MeshAnythingV2/meshanything_train/models/shape_opt.py
+# adapted from third_party/MeshAnythingV2/third_party.MeshAnythingV2.meshanything_train/models/shape_opt.py
 # changed to feed forward label prediction
 class ShapeOPT(OPTForCausalLM):
     """ShapeOPT is a modified OPT causal language model for autoregressive mesh label prediction.

@@ -3,7 +3,7 @@
 
 import torch
 from einops import rearrange, repeat
-from meshanything_train.models.single_gpt import coor_discretize, undiscretize
+from third_party.MeshAnythingV2.meshanything_train.models.single_gpt import coor_discretize, undiscretize
 from torch import nn
 from transformers import AutoModelForCausalLM
 
@@ -119,6 +119,7 @@ class MeshPadBase(nn.Module):
             progress=True,
             skip_validation=True,
         )
+        #self.vision_tower = self.vision_tower.half()
         self.vision_tower.requires_grad_(False)
         self.cond_length = 199
         self.cond_dim = 1280
@@ -178,7 +179,7 @@ class MeshPadBase(nn.Module):
         self.config.word_embed_proj_dim = self.config.hidden_size
 
         self.transformer = AutoModelForCausalLM.from_config(
-            config=self.config, use_flash_attention_2=use_flash_attention_2
+            config=self.config, attn_implementation=attn_implementation
         )
 
         self.cond_head_proj = nn.Linear(self.cond_dim, self.config.word_embed_proj_dim)

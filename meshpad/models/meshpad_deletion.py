@@ -9,13 +9,13 @@ from meshpad.models.base import MeshPadBase
 from meshpad.models.shape_opt_deletion import ShapeOPTConfig
 
 
-# adapted from third_party/MeshAnythingV2/meshanything_train/models/single_gpt.py
+# adapted from third_party/MeshAnythingV2/third_party.MeshAnythingV2.meshanything_train/models/single_gpt.py
 # adapted to the deletion task of meshpad
 # add LoRA for fine-tuning
 class MeshPadDel(MeshPadBase):
     """MeshPad deletion task model with optional LoRA fine-tuning.
 
-    Adapted from ``third_party/MeshAnythingV2/meshanything_train/models/single_gpt.py``
+    Adapted from ``third_party/MeshAnythingV2/third_party.MeshAnythingV2.meshanything_train/models/single_gpt.py``
     and specialized for deletion tasks. This class optionally injects LoRA
     adapters for efficient fine-tuning and provides forward/predict methods
     for training and inference.

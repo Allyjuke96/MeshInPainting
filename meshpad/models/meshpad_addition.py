@@ -8,12 +8,12 @@ from meshpad.models.base import MeshPadBase
 from meshpad.models.shape_opt_addition import ShapeOPTConfig
 
 
-# adapted from third_party/MeshAnythingV2/meshanything_train/models/single_gpt.py
+# adapted from third_party/MeshAnythingV2/third_party.MeshAnythingV2.meshanything_train/models/single_gpt.py
 # adapted to the addition task of meshpad
 class MeshPadAdd(MeshPadBase):
     """MeshPad addition task model.
 
-    Adapted from ``third_party/MeshAnythingV2/meshanything_train/models/single_gpt.py``
+    Adapted from ``third_party/MeshAnythingV2/third_party.MeshAnythingV2.meshanything_train/models/single_gpt.py``
     and specialized for mesh addition tasks in MeshPad. This class wires a
     vision conditioning tower together with an OPT-style transformer to
     compute training loss and to generate meshes from conditional inputs.

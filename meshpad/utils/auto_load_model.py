@@ -6,7 +6,8 @@ from pathlib import Path
 
 import torch
 import yaml
-from fms_extras.models.speculator import MLPSpeculator
+
+from third_party.fms_extras.fms_extras.models.speculator import MLPSpeculator
 
 from meshpad.models.meshpad_addition import MeshPadAdd
 from meshpad.models.meshpad_deletion import MeshPadDel
@@ -24,9 +25,9 @@ def load_add_model(ckpt_path):
     args = read_args_file(args_path)
 
     model = MeshPadAdd(args)
-    state_dict = torch.load(ckpt_path, map_location="cpu")
+    state_dict = torch.load(ckpt_path, map_location="cpu", weights_only=True)
     model.load_state_dict(state_dict, strict=False)
-
+    model = model.half()
     return model
 
 
@@ -36,9 +37,9 @@ def load_del_model(ckpt_path):
     args = read_args_file(args_path)
 
     model = MeshPadDel(args)
-    state_dict = torch.load(ckpt_path, map_location="cpu")
+    state_dict = torch.load(ckpt_path, map_location="cpu", weights_only=True)
     model.load_state_dict(state_dict, strict=False)
-
+    model = model.half()
     return model
 
 
@@ -56,6 +57,6 @@ def load_speculator(ckpt_path):
         scale_input=False,
     )
 
-    speculator.load_state_dict(torch.load(ckpt_path, map_location="cpu"))
+    speculator.load_state_dict(torch.load(ckpt_path, map_location="cpu", weights_only=True))
 
     return speculator

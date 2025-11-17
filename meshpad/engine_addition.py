@@ -11,8 +11,8 @@ from collections import defaultdict
 import numpy as np
 import torch
 import torch.nn.functional as torch_functional
-from meshanything_train.engine import adjust_learning_rate, compute_learning_rate
-from meshanything_train.misc import SmoothedValue
+from third_party.MeshAnythingV2.meshanything_train.engine import adjust_learning_rate, compute_learning_rate
+from third_party.MeshAnythingV2.meshanything_train.misc import SmoothedValue
 from scipy.ndimage import maximum_filter
 from torchvision.transforms import ElasticTransform, InterpolationMode, RandomAffine
 
@@ -24,7 +24,7 @@ from meshpad.utils.pyrender_sketch import (
 )
 
 
-# adapted from third_party/MeshAnythingV2/meshanything_train/engine.py
+# adapted from third_party/MeshAnythingV2/third_party.MeshAnythingV2.meshanything_train/engine.py
 # add speculator
 def save_checkpoint(
     checkpoint_dir,
@@ -448,7 +448,7 @@ def postprocess_data_dict(data_dict, dataset, renderer, **kwargs):
     return data_dict
 
 
-# adapted from third_party/MeshAnythingV2/meshanything_train/engine.py
+# adapted from third_party/MeshAnythingV2/third_party.MeshAnythingV2.meshanything_train/engine.py
 # add meshpad data generation for self-supervised training
 def do_train(args, model, dataloaders, logger, accelerator):
     """

@@ -144,13 +144,13 @@ class Dataset:
         }
         return data_dict
 
-    # adapted from third_party/MeshAnythingV2/meshanything_train/loop_set_256.py
+    # adapted from third_party/MeshAnythingV2/third_party.MeshAnythingV2.meshanything_train/loop_set_256.py
     # added check_ratio parameter
     def tokenize(self, mesh, check_ratio=False):
         """Convert a trimesh.Trimesh into a flat token sequence.
 
         This implementation is adapted from
-        ``third_party/MeshAnythingV2/meshanything_train/loop_set_256.py``. The
+        ``third_party/MeshAnythingV2/third_party.MeshAnythingV2.meshanything_train/loop_set_256.py``. The
         adaptation adds an optional ``check_ratio`` parameter which, when
         True, causes this function to return ``(None, None)`` for meshes whose
         tokenized length exceeds ``self.max_seq_ratio`` of a naive length
@@ -228,12 +228,12 @@ class Dataset:
         else:
             return final_sequence, id_sequence
 
-    # same as third_party/MeshAnythingV2/meshanything_train/loop_set_256.py
+    # same as third_party/MeshAnythingV2/third_party.MeshAnythingV2.meshanything_train/loop_set_256.py
     def sort_vertices_and_faces(self, vertices_, faces_):
         """Sort and quantize vertices/faces prior to tokenization.
 
         This function follows the implementation from
-        ``third_party/MeshAnythingV2/meshanything_train/loop_set_256.py`` and
+        ``third_party/MeshAnythingV2/third_party.MeshAnythingV2.meshanything_train/loop_set_256.py`` and
         applies quantization, vertex merging, face filtering, and a
         deterministic ordering of faces. It returns either ``(vertices, faces)``
         or ``(None, None)`` if the mesh does not meet minimum triangle

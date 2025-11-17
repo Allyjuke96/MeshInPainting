@@ -10,8 +10,8 @@ from collections import defaultdict
 
 import numpy as np
 import torch
-from meshanything_train.engine import adjust_learning_rate, compute_learning_rate
-from meshanything_train.misc import SmoothedValue
+from third_party.MeshAnythingV2.meshanything_train.engine import adjust_learning_rate, compute_learning_rate
+from third_party.MeshAnythingV2.meshanything_train.misc import SmoothedValue
 from scipy.ndimage import maximum_filter
 
 from meshpad.utils.data_utils import normalize_vertices
@@ -22,7 +22,7 @@ from meshpad.utils.pyrender_sketch import (
 )
 
 
-# adapted from third_party/MeshAnythingV2/meshanything_train/engine.py
+# adapted from third_party/MeshAnythingV2/third_party.MeshAnythingV2.meshanything_train/engine.py
 # change savename
 def save_checkpoint(
     checkpoint_dir,
@@ -476,7 +476,7 @@ def postprocess_data_dict(data_dict, dataset, renderer, **kwargs):
     return data_dict
 
 
-# adapted from third_party/MeshAnythingV2/meshanything_train/engine.py
+# adapted from third_party/MeshAnythingV2/third_party.MeshAnythingV2.meshanything_train/engine.py
 # add meshpad data generation for self-supervised training
 def do_train(
     args,

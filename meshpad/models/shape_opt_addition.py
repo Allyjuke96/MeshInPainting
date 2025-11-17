@@ -78,7 +78,7 @@ class ShapeOPTConfig(OPTConfig):
         self.max_condition_length = max_condition_length
 
 
-# adapted from third_party/MeshAnythingV2/meshanything_train/models/shape_opt.py
+# adapted from third_party/MeshAnythingV2/third_party.MeshAnythingV2.meshanything_train/models/shape_opt.py
 # add speculator support
 class ShapeOPT(OPTForCausalLM):
     """Autoregressive mesh prediction model based on OPT.
