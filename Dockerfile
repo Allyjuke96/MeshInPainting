@@ -33,14 +33,14 @@ RUN wget --quiet https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86
 ENV PATH=$CONDA_DIR/bin:$PATH
 
 
-ARG root_password
-RUN apt-get update || echo "OK" && apt-get install -y openssh-server
-RUN mkdir /var/run/sshd
-RUN echo "root:${root_password}" | chpasswd
-RUN sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin yes/' /etc/ssh/sshd_config
-RUN sed -i 's/#PasswordAuthentication yes/PasswordAuthentication yes/' /etc/ssh/sshd_config
+#ARG root_password
+#RUN apt-get update || echo "OK" && apt-get install -y openssh-server
+#RUN mkdir /var/run/sshd
+#RUN echo "root:${root_password}" | chpasswd
+#RUN sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin yes/' /etc/ssh/sshd_config
+#RUN sed -i 's/#PasswordAuthentication yes/PasswordAuthentication yes/' /etc/ssh/sshd_config
 
-EXPOSE 22
+#EXPOSE 22
 
 # create non-root user
 ARG USERNAME=clameto
@@ -97,7 +97,7 @@ ADD MeshInPainting/requirements.txt /tmp/requirements.txt
 #RUN python setup.py install
 
 
-RUN sudo cp /opt/conda/envs/meshpad/lib/libstdc++.so.6 /lib/x86_64-linux-gnu
+RUN cp sudo /opt/conda/envs/meshpad/lib/libstdc++.so.6 /lib/x86_64-linux-gnu
 
 
 # set permissions for each folder created before

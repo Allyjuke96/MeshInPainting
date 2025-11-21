@@ -1,9 +1,12 @@
 [submodule "third_party/MeshAnythingV2"]
 	path = third_party/MeshAnythingV2
 	url = https://github.com/buaacyw/MeshAnythingV2.git
-[submodule "third_party/foundation-model-stack"]
-	path = third_party/foundation-model-stack
+[submodule "third_party/fms"]
+	path = third_party/fms
 	url = https://github.com/foundation-model-stack/foundation-model-stack.git
-[submodule "third_party/fms-extras"]
-	path = third_party/fms-extras
-	url = https://github.com/DerKleineLi/fms-extras.git
+[submodule "third_party/fms_extras"]
+	path = third_party/fms_extras
+	url = https://github.com/foundation-model-stack/fms-extras.git
+[submodule "third_party/Spargeattn"]
+	path = third_party/Spargeattn
+	url = https://github.com/thu-ml/SpargeAttn.git

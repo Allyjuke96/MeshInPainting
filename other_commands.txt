@@ -1,0 +1,30 @@
+docker build --build-arg root_password="alcor2022" -t meshpad_img:latest .
+
+git clone https://oauth2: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@github.com/Allyjuke96/MeshInPainting.git && \
+cd MeshInPainting && \
+pip install -r requirements.txt && \
+git submodule add https://github.com/foundation-model-stack/foundation-model-stack.git third_party/fms && \
+git submodule add https://github.com/foundation-model-stack/fms-extras.git third_party/fms_extras && \
+git submodule add https://github.com/buaacyw/MeshAnythingV2.git third_party/MeshAnythingV2 && \
+git submodule update --init --recursive && \
+git clone https://github.com/thu-ml/SpargeAttn.git && \
+cd SpargeAttn && \
+python setup.py install
+
+fuori docker
+git clone https://oauth2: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@github.com/Allyjuke96/MeshInPainting.git
+cd MeshInPainting
+git submodule add https://github.com/foundation-model-stack/foundation-model-stack.git third_party/fms
+git submodule add https://github.com/foundation-model-stack/fms-extras.git third_party/fms_extras
+git submodule add https://github.com/buaacyw/MeshAnythingV2.git third_party/MeshAnythingV2
+git submodule update --init --recursive
+git clone https://github.com/thu-ml/SpargeAttn.git
+
+docker run -it --gpus all --env NVIDIA_DISABLE_REQUIRE=1 -u 1000:1000 --privileged -v /home/alcor/students/melis_tonti/MeshPad/MeshInPainting:/workspace
+
+dentro docker 
+cd MeshInPainting
+pip install -r requirements.txt
+cd SpargeAttn
+python setup.py install
+
