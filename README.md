@@ -35,7 +35,7 @@ export PYOPENGL_PLATFORM=egl
 export DATA_ROOT=../../processed_dataset_real
 ```
 
-Set `DATA_ROOT` to your triangulated OBJ dataset, with files under `train/<class>/.../*.obj` and `val/<class>/.../*.obj`. The full dataset and trained weights are stored outside Git. Place `args.yaml`, `addition.pth` and `speculator.pth` together in `output/ss_ctrl/`.
+Set `DATA_ROOT` to your triangulated OBJ dataset, with files under `train/<class>/.../*.obj` and `val/<class>/.../*.obj`. The full dataset and trained weights are stored outside Git. Download `addition.pth` and `speculator.pth` from the [Google Drive folder for the `ss_ctrl` model weights](https://drive.google.com/drive/folders/1S_DeUNLXBwVqcBWwds-QkvBrrX1ZUQl7?usp=sharing) and place them in `output/ss_ctrl/` alongside `args.yaml`.
 
 ## 1. Select a class-balanced dataset of meshes with up to 300 faces
 
