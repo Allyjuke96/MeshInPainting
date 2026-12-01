@@ -56,7 +56,6 @@ def update_during_generation(input_ids):
         last9tokens = input_ids[0, -9:]
         last9coords = undiscretize(last9tokens)
         vertices = last9coords.reshape(3, 3).numpy()
-        # vertices = vertices[:, [2, 0, 1]]
         vertices[:, [0, 2]] *= -1
         add_triangle(vertices)
 
@@ -64,7 +63,6 @@ def update_during_generation(input_ids):
         last3tokens = input_ids[0, -3:]
         last3coords = undiscretize(last3tokens)
         vertex = last3coords.numpy()
-        # vertex = vertex[[2, 0, 1]]
         vertex[[0, 2]] *= -1
         add_vertex(vertex)
 
@@ -113,13 +111,13 @@ renderer = init_renderer()
 accelerator = Accelerator(mixed_precision="fp16")
 
 print("Loading models...")
-selection_model = load_del_model("pretrained/deletion/deletion.pth")
-completion_model = load_add_model("pretrained/addition/addition.pth")
-selection_model.eval(), completion_model.eval()
-completion_speculator = load_speculator("pretrained/addition/speculator.pth")
+completion_model = load_add_model("output/train_29_15-08-38/addition.pth")
+completion_model.eval()
+completion_speculator = load_speculator("output/train_29_15-08-38/speculator.pth")
 completion_speculator.eval()
 
-for model in [completion_model, completion_speculator, selection_model]:
+for model in [completion_model, completion_speculator]:
+
     for name, param in model.named_parameters():
         if "layer_norm" in name or "bias" in name:
             param.data = param.data.float()  # keep layer norms and biases in fp32
@@ -562,7 +560,6 @@ def process_mesh(mesh):
     vertices = mesh.vertices
     faces = mesh.faces
 
-    # normalized_verts = normalize_vertices(vertices)
     vertices, faces = sort_vertices_and_faces(vertices, faces)
 
     sequence, id_sequence = tokenize(trimesh.Trimesh(vertices=vertices, faces=faces))
@@ -692,14 +689,14 @@ def addition(sketch):
     GVar.fig_needs_update = True
     input_sketch = None
     if sketch is not None and "composite" in sketch and sketch["composite"] is not None:
-        # Opzione A: Usa l'immagine composita se disponibile (contiene strokes)
+        # Option A: Use composite image if available (contain strokes)
         input_sketch = sketch["composite"]
     elif GVar.tmp_sketch is not None:
-        # Opzione B: Usa l'immagine caricata/renderizzata se il Canvas è vuoto
+        # Option B: Use uploaded/rendered image if Canvas is empty
         input_sketch = GVar.tmp_sketch.copy()
     if input_sketch is None:
-        return gr.skip(), "Errore: Caricare un'immagine o disegnare uno sketch."
-    sketch = place_on_white_background(input_sketch)#(sketch["composite"])
+        return gr.skip(), "Error: Upload an image or draw a sketch."
+    sketch = place_on_white_background(input_sketch)# (sketch["composite"])
     sketch = resize4inference(sketch)
     sketch = pil_to_tensor(sketch)
     data_dict = preprocess_before_generate(sketch)
@@ -719,7 +716,6 @@ def addition(sketch):
                 print("generate output value {}".format(gen_output[0]))
                 gen_mesh = get_mesh_from_output_verts(gen_output[0])
                 inf_time = time.time() - curr_time
-                #curr_time = time.time()
                 torch.cuda.empty_cache()
 
     merged_mesh = merge_mesh(gen_mesh)
@@ -735,6 +731,11 @@ def addition(sketch):
 
 
 def deletion(sketch):
+
+    return (
+        None,
+        "The Deletion function is disabled in this version.",
+    )
     sketch = place_on_white_background(sketch["composite"])
     sketch = resize4inference(sketch)
     sketch = pil_to_tensor(sketch)
@@ -749,9 +750,7 @@ def deletion(sketch):
 
     with accelerator.autocast():
         with torch.no_grad():
-            # selection_model.cuda()
             selection_output = selection_model.predict(data_dict)
-            # selection_model.cpu()
             torch.cuda.empty_cache()
 
     keep_mask = selection_output["pred_keep_label"].bool()
@@ -764,15 +763,17 @@ def deletion(sketch):
 
     GVar.render_mesh_vert_s, GVar.render_mesh_face_s = mesh_to_str(partial_mesh)
     GVar.fig_needs_update = True
-    GVar.state = State.DELETE
     return (
         None,
         "Deletion done! Click Accept to save the mesh or rerun the deletion by changing the sketch then click Delete.",
     )
 
 
+#    sketch, render_after_addition, render_after_deletion, xy_degree, z_degree
+#):
+
 def acceptance(
-    sketch, render_after_addition, render_after_deletion, xy_degree, z_degree
+    sketch, render_after_addition, xy_degree, z_degree
 ):
     if GVar.state == State.ACCEPT:
         return gr.skip(), "No operation to accept"
@@ -785,9 +786,9 @@ def acceptance(
     GVar.mesh.export(f"demo/outputs/mesh_{GVar.step}.obj")
 
     # update sketch
-    if (GVar.state == State.ADD and render_after_addition) or (
-        GVar.state == State.DELETE and render_after_deletion
-    ):
+    #    GVar.state == State.DELETE and render_after_deletion
+    #):
+    if GVar.state == State.ADD and render_after_addition:
         new_sketch = render_sketch(GVar.mesh, xy_degree, z_degree)
         new_sketch = resize4display(new_sketch)
     else:
@@ -802,8 +803,6 @@ def acceptance(
         torch.tensor(id_sequence).unsqueeze(0).long().cuda()
     )
     # for deletion
-    GVar.data_dict["sequence"] = GVar.data_dict["conditional_sequence"]
-    GVar.data_dict["id_sequence"] = GVar.data_dict["conditional_id_sequence"]
 
     GVar.step += 1
     GVar.tmp_sketch = new_sketch
@@ -900,8 +899,6 @@ def drop_file(file_obj, make_red, apply_canny):
                 torch.tensor(id_sequence).unsqueeze(0).long().cuda()
             )
             # for deletion
-            GVar.data_dict["sequence"] = GVar.data_dict["conditional_sequence"]
-            GVar.data_dict["id_sequence"] = GVar.data_dict["conditional_id_sequence"]
 
             return gr.skip()
 
@@ -923,7 +920,7 @@ css = """
 
 """
 
-with gr.Blocks(head=head, css=css) as demo:
+with gr.Blocks() as demo:
     gr.HTML(body)
     gr.HTML(
         """
@@ -953,8 +950,6 @@ with gr.Blocks(head=head, css=css) as demo:
             sketchpad = gr.ImageEditor(
                 width=250 * 3,
                 height=250 * 3 + 50,
-                crop_size=(224 * GVar.sketchpad_scale, 224 * GVar.sketchpad_scale),
-                canvas_size=(224 * GVar.sketchpad_scale, 224 * GVar.sketchpad_scale),
                 sources=(),
                 layers=False,
                 image_mode="RGBA",
@@ -963,12 +958,10 @@ with gr.Blocks(head=head, css=css) as demo:
                     default_size=np.ceil(GVar.sketchpad_scale / 2),
                     colors=["#FF0000", "#FFFFFF", "#000000"],
                     default_color="#FF0000",
-                    # color_mode="fixed"
                 ),
             )
             with gr.Row():
                 add_button = gr.Button("➕ Add Part")
-                delete_button = gr.Button("➖ Delete Part")
                 stop_button = gr.Button("🛑 Stop")
                 render_button = gr.Button("🔄 Refresh Sketch")
 
@@ -1006,7 +999,6 @@ with gr.Blocks(head=head, css=css) as demo:
     render_after_addition = gr.Checkbox(
         label="Render after addition", value=True, visible=False
     )
-    render_after_deletion = gr.Checkbox(label="Render after deletion", visible=False)
 
     ### realtime mesh update ###
     text_tmp = gr.Textbox("", visible=False)
@@ -1022,13 +1014,12 @@ with gr.Blocks(head=head, css=css) as demo:
     ### END realtime mesh update ###
 
     add_button.click(fn=addition, inputs=sketchpad, outputs=[plot, text])
-    delete_button.click(fn=deletion, inputs=sketchpad, outputs=[plot, text])
     accept_button.click(
         fn=acceptance,
         inputs=[
             sketchpad,
             render_after_addition,
-            render_after_deletion,
+        #    render_after_deletion,
             xy_degree,
             z_degree,
         ],
@@ -1056,4 +1047,4 @@ with gr.Blocks(head=head, css=css) as demo:
     )
 
 os.makedirs("demo/outputs", exist_ok=True)
-demo.launch(share=False)
+demo.launch(share=False, head=head, css = css)

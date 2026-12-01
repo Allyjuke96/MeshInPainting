@@ -5,15 +5,41 @@
 legacy
 *.sh
 tmp/
-
+outputs/
+metrics_csv/
+distillation_data/
+dataset_explorer/
+data/dummy/overfitting/
+demo/
+output/
+third_party/
+third_party/fms/
+third_party/fms_extras/
+third_party/MeshAnythingV2/
+SpargeAttn/
+external_weights/
+*.log
+*.csv
+*.png
 # slurm
 *.job
-
+*.obj
+*.jpg
+*.txt
+*.jsonl
+*.pt
+*.wandb
+*.mtl
+wandb*
+!data/dummy/0.obj
+!data/dummy/1.obj
 # https://github.com/github/gitignore/blob/main/Python.gitignore
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
 *$py.class
+*.py.*
+*.gif
 
 # C extensions
 *.so
@@ -184,3 +210,43 @@ cython_debug/
 
 # PyPI configuration file
 .pypirc
+
+# trial and visualization python code
+
+image_ablation.py
+balance_dataset.py
+convert_npz_to_obj.py
+diagnose_conditioning.py
+debug.py
+fix_dataset.py
+render_pyramid.py
+latest-run.*
+
+# baseline code
+
+shape_opt_addition.py
+shape_opt_deletion.py
+
+!requirements.txt
+!image_ablation.py
+!diagnose_conditioning.py
+!render_pyramid.py
+*.py.pre_*
+*.py.bak*
+
+# Tools used by the workflows documented in README.md and COMMANDS.md.
+/tools/*
+!/tools/base_1020.txt
+!/tools/classes32.txt
+!/tools/compare_ss_distillation.sh
+!/tools/compare_tree_encoding.sh
+!/tools/comparison_grid3.py
+!/tools/comparison_grid_n.py
+!/tools/curriculum_400.sh
+!/tools/distill_sketch.sh
+!/tools/point_cloud_finetune.sh
+!/tools/profile_resources.py
+!/tools/render_meshes.py
+!/tools/tree_encoding.sh
+!/tools/validate_checkpoint.py
+/tools/**/*.md

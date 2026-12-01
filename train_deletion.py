@@ -72,13 +72,8 @@ def main():
     )
 
     model = MeshPadDel(args)
-    pretrained_weights = torch.load(
-        "pretrained/deletion/deletion.pth", map_location="cpu"
-    )
-    fb = model.load_state_dict(pretrained_weights, strict=False)
-    print("load_state_dict:", fb)
 
-    model.build_lora()  # You can train a LoRA instead, suggested for fine-tuning
+    model.build_lora()  # You can train a LoRA instead, suggested for end_index-tuning
 
     do_train(
         args,

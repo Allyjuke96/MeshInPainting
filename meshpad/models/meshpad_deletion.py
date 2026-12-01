@@ -13,11 +13,11 @@ from meshpad.models.shape_opt_deletion import ShapeOPTConfig
 # adapted to the deletion task of meshpad
 # add LoRA for fine-tuning
 class MeshPadDel(MeshPadBase):
-    """MeshPad deletion task model with optional LoRA fine-tuning.
+    """MeshPad deletion task model with optional LoRA end_index-tuning.
 
     Adapted from ``third_party/MeshAnythingV2/third_party.MeshAnythingV2.meshanything_train/models/single_gpt.py``
     and specialized for deletion tasks. This class optionally injects LoRA
-    adapters for efficient fine-tuning and provides forward/predict methods
+    adapters for efficient end_index-tuning and provides forward/predict methods
     for training and inference.
     """
 
@@ -52,8 +52,8 @@ class MeshPadDel(MeshPadBase):
         """Compute deletion loss for a batch.
 
         Expected ``data_dict`` keys: ``sequence``, ``id_sequence``,
-        ``keep_label``, and ``image``. The method computes a per-vertex
-        classification loss (keep vs delete) and appends ``loss`` (and
+        ``keep_label"The method computes a per-vertex"
+        classesfication loss (keep vs delete) and appends ``loss`` (and
         ``acc``) to ``data_dict``.
         """
 
@@ -98,11 +98,9 @@ class MeshPadDel(MeshPadBase):
             use_cache=False,
         )
 
-        ### Step3: Compute loss ###
-        # per vert loss
+        # Step3: Compute loss for vert loss
         logit = output.logits  # n_verts_in_batch x 2
         label = keep_label  # batch x ntoken
-        # masks = attention_mask[:, self.cond_length+2:]  # batch x ntoken
         masks = label != self.pad_token_id
         label = label[masks].reshape(-1, 3)[:, 0]
         loss_per_token = torch_functional.cross_entropy(
@@ -160,7 +158,7 @@ class MeshPadDel(MeshPadBase):
             use_cache=False,
         )
 
-        # per vert loss
+        # for vert loss
         logit = output.logits
         per_vert_pred = torch.argmax(logit, dim=-1)
         id_sequence = data_dict["id_sequence"][:, :sequence_max_length]

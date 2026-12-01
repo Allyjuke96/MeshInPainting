@@ -204,7 +204,7 @@ class ShapeOPTDecoder(OPTDecoder):
         )
         self.token_embed_positions = OPTLoopEmbedding(
             10, config.word_embed_proj_dim, self.n_discrete_size
-        )  # padding_idx=self.padding_idx)
+        )  
 
         self.face_per_token = config.face_per_token
         self.cond_length = config.cond_length
@@ -272,7 +272,6 @@ class ShapeOPTDecoder(OPTDecoder):
                 - attentions (tuple): Optional tuple of attention weights per layer.
         """
         # OPT Decoder
-        # print("used my Trans")
         output_attentions = (
             output_attentions
             if output_attentions is not None
@@ -291,7 +290,7 @@ class ShapeOPTDecoder(OPTDecoder):
         # Transformer Decoder
         if (
             input_ids is not None and inputs_embeds is not None
-        ):  # when  train and first generate
+        ):  # when train and first generated
             # assert self.training
             # assert False, "Not implemented"
             embeds_from_id = self.embed_tokens(input_ids)

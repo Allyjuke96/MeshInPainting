@@ -207,8 +207,6 @@ def get_edge_pcd(
         mesh.vertices = vertices
 
     if location is None:
-        # z_angle = np.random.uniform(0, np.pi / 3)
-        # xy_angle = np.random.uniform(0, np.pi)
         z_angle = 0.45967938
         xy_angle = np.pi / 4
         location = angle2location(z_angle, xy_angle)
@@ -218,7 +216,6 @@ def get_edge_pcd(
     )
 
     depth_mask = depth > 1e-3
-    # points_world = points_world * diagonal + centroid # no need since the mesh vertices is also updated, so the points_world is in the same scale as the scaled mesh
 
     output_dict = {
         "edges": edges,

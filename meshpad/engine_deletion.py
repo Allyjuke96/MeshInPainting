@@ -65,7 +65,6 @@ def get_submesh_with_masked_vertices(mesh, vertex_mask):
     mask_triangles = np.any(vertex_mask[triangles], axis=1)
 
     # Get the faces and vertices for the submesh
-    # submesh_faces = triangles[mask_triangles]
     submesh = mesh.submesh([mask_triangles], append=True)
 
     return submesh
@@ -95,7 +94,6 @@ def get_submeshes_cond_target(mesh, cond_vertex_mask, target_vertex_mask):
     cond_mask_triangles = cond_mask_triangles & ~target_mask_triangles
 
     # Get the faces and vertices for the submesh
-    # submesh_faces = triangles[mask_triangles]
     cond_submesh = mesh.submesh([cond_mask_triangles], append=True)
     target_submesh = mesh.submesh([target_mask_triangles], append=True)
     full_submesh = mesh.submesh([full_mask_triangles], append=True)
@@ -424,16 +422,11 @@ def postprocess_data_dict(data_dict, dataset, renderer, **kwargs):
 
         keep_mask = torch.zeros_like(target_sequence_i, dtype=torch.bool)
         keep_mask[is_coord_mask] = crop_mask_extended
-        # split_locations = torch.where(target_sequence_i == slip_id)[0]
-        # keep_mask[split_locations] = (
-        #     keep_mask[split_locations - 1] | keep_mask[split_locations + 1]
-        # )
 
         keep_label_i = (
             keep_mask[:sequence_length].clone().long()
         )  # 1 for keep, 0 for delete
 
-        # sketch = np.stack([renders["edges"], renders["edges"], renders["edges"]], axis=0)
         sketch = np.stack(
             [renders_comp["edges"], renders_comp["edges"], renders_comp["edges"]],
             axis=0,
@@ -515,7 +508,7 @@ def do_train(
     optimizer = torch.optim.AdamW(
         filter(
             lambda params: params.requires_grad, model.parameters()
-        ),  # list(model.named_parameters())
+        ),  
         lr=args.base_lr,
         weight_decay=args.weight_decay,
     )

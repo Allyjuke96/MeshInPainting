@@ -54,7 +54,6 @@ def update_during_generation(input_ids):
         last9tokens = input_ids[0, -9:]
         last9coords = undiscretize(last9tokens)
         vertices = last9coords.reshape(3, 3).numpy()
-        # vertices = vertices[:, [2, 0, 1]]
         vertices[:, [0, 2]] *= -1
         add_triangle(vertices)
 
@@ -62,7 +61,6 @@ def update_during_generation(input_ids):
         last3tokens = input_ids[0, -3:]
         last3coords = undiscretize(last3tokens)
         vertex = last3coords.numpy()
-        # vertex = vertex[[2, 0, 1]]
         vertex[[0, 2]] *= -1
         add_vertex(vertex)
 
@@ -558,7 +556,6 @@ def process_mesh(mesh):
     vertices = mesh.vertices
     faces = mesh.faces
 
-    # normalized_verts = normalize_vertices(vertices)
     vertices, faces = sort_vertices_and_faces(vertices, faces)
 
     sequence, id_sequence = tokenize(trimesh.Trimesh(vertices=vertices, faces=faces))
@@ -730,9 +727,7 @@ def deletion(sketch):
 
     with accelerator.autocast():
         with torch.no_grad():
-            # selection_model.cuda()
             selection_output = selection_model.predict(data_dict)
-            # selection_model.cpu()
             torch.cuda.empty_cache()
 
     keep_mask = selection_output["pred_keep_label"].bool()
@@ -944,7 +939,6 @@ with gr.Blocks(head=head, css=css) as demo:
                     default_size=np.ceil(GVar.sketchpad_scale / 2),
                     colors=["#FF0000", "#FFFFFF", "#000000"],
                     default_color="#FF0000",
-                    # color_mode="fixed"
                 ),
             )
             with gr.Row():

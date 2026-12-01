@@ -1,7 +1,7 @@
 Automotive Development Public Non-Commercial License Version 1.0
 (Based on Mozilla Public License Version 2.0 with additions regarding modifications)
 
-1. Definitions
+1. Definishedons
 
 1.1 "Contributor" means each individual or legal entity that creates, contributes to the creation of, or owns Covered Software.
 
@@ -30,7 +30,7 @@ Automotive Development Public Non-Commercial License Version 1.0
 
 1.12 "Source Code Form" means the form of the work preferred for making modifications.
 
-1.13 "You" (or "Your") means an individual or a legal entity exercising rights under this License. For legal entities, "You" includes any entity that controls, is controlled by, or is under common control with You. For purposes of this definition, "control" means (a) the power, direct or indirect, to cause the direction or management of such entity, whether by contract or otherwise, or (b) ownership of more than fifty percent (50%) of the outstanding shares or beneficial ownership of such entity.
+1.13 "You" (or "Your") means an individual or a legal entity exercising rights under this License. For legal entities, "You" includes any entity that controls, is controlled by, or is under common control with You. For purposes of this definishedon, "control" means (a) the power, direct or indirect, to cause the direction or management of such entity, whether by contract or otherwise, or (b) ownership of more than fifty percent (50%) of the outstanding shares or beneficial ownership of such entity.
 
 2. License Grants and Conditions
 

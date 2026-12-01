@@ -73,12 +73,12 @@ class ShapeOPTConfig(OPTConfig):
             eos_token_id=eos_token_id,
             enable_bias=enable_bias,
             layer_norm_elementwise_affine=layer_norm_elementwise_affine,
-            **kwargs,
+            
         )
         self.max_condition_length = max_condition_length
 
 
-# adapted from third_party/MeshAnythingV2/third_party.MeshAnythingV2.meshanything_train/models/shape_opt.py
+# adapted from third_party/MeshAnythingV2/meshanything_train/models/shape_opt.py
 # add speculator support
 class ShapeOPT(OPTForCausalLM):
     """Autoregressive mesh prediction model based on OPT.
@@ -321,8 +321,6 @@ class ShapeOPT(OPTForCausalLM):
                     )
                     model_inputs["attention_mask"] = new_attention_mask
                     model_kwargs["attention_mask"] = new_attention_mask
-                    # new_input_ids = torch.cat([model_inputs["input_ids"], torch.zeros((batch_size, diff-1), device=model_inputs["input_ids"].device, dtype=model_inputs["input_ids"].dtype)], dim=1)
-                    # new_input_ids[:, -diff:] = input_ids[:, -diff:]
                     new_input_ids = input_ids[:, -diff:]
                     model_inputs["input_ids"] = new_input_ids
                 else:
@@ -487,23 +485,6 @@ class ShapeOPT(OPTForCausalLM):
         input_ids = torch.cat([input_ids, preds], dim=1)
         return input_ids
 
-    # # free speculator
-    # def speculator_append(self, input_ids, next_tokens, speculator, outputs):
-    #     embeds = torch.cat(list(outputs['hidden_states'][k] for k in [6,12,18,24]), dim=-1)
-    #     label = next_tokens.unsqueeze(1) # B x 1
-    #     embeds = embeds[:, -1:] # B x 1 x  4*embed_dim
-    #     topk = [1] * speculator.n_predict
-    #     n = 1
-    #     preds = speculator.generate_suffixes(embeds.detach(), label,
-    #             topk=topk, n=n) # B x n x h
-    #     preds = preds[:, 0] # B x h
-    #     is_eos = preds == 1
-    #     is_eos[:, 0] = label == 1
-    #     eos_mask = is_eos.cumsum(dim=1) >= 1
-    #     preds[eos_mask] = 1
-    #     input_ids = torch.cat([input_ids, preds], dim=1)
-    #     return input_ids
-
 
 class ShapeOPTModel(OPTModel):
     config_class = ShapeOPTConfig
@@ -547,7 +528,7 @@ class ShapeOPTDecoder(OPTDecoder):
         )
         self.token_embed_positions = OPTLoopEmbedding(
             10, config.word_embed_proj_dim, self.n_discrete_size
-        )  # padding_idx=self.padding_idx)
+        )  
         self.embed_conditional_sequence_positions = OPTLearnedPositionalEmbedding(
             config.max_condition_length, config.hidden_size
         )
@@ -631,7 +612,6 @@ class ShapeOPTDecoder(OPTDecoder):
             hidden states, and attention maps.
         """
         # OPT Decoder
-        # print("used my Trans")
         output_attentions = (
             output_attentions
             if output_attentions is not None
@@ -654,7 +634,7 @@ class ShapeOPTDecoder(OPTDecoder):
         # Transformer Decoder
         if (
             input_ids is not None and inputs_embeds is not None
-        ):  # when  train and first generate
+        ):  # when train and first generated
             # assert self.training
             # assert False, "Not implemented"
             embeds_from_id = self.embed_tokens(input_ids)

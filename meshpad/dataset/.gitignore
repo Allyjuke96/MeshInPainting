@@ -2,3 +2,5 @@
 *
 !.gitignore
 !obj_folder_dataset.py
+!balanced_subset.py
+!tree_encoding.py
