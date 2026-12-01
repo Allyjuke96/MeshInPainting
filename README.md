@@ -95,9 +95,6 @@ python evaluate_meshes.py --folder demo/outputs/ss_ctrl_val \
 
 These experiment scripts use paths from the original training machine. External model comparisons are optional. See [COMMANDS.md](COMMANDS.md) for validation, profiling and comparison commands.
 
-## License
-
-The code is released under the Automotive Development Public Non-Commercial License v1.0.
 
 ## Acknowledgement
 
