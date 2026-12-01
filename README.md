@@ -109,7 +109,6 @@ Thanks to the following repositories for inspirations and code bases.
 * [Gradio](https://github.com/gradio-app/gradio)
 * [three.js](https://github.com/mrdoob/three.js)
 
-Special thanks to the authors of [MeshAnythingV2](https://github.com/buaacyw/MeshAnythingV2) for kindly allowing us to adapt their code for this release.
 
 ## BibTeX
 ```
