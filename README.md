@@ -108,14 +108,6 @@ Thanks to the following repositories for inspirations and code bases.
 * [foundation-model-stack](https://github.com/foundation-model-stack/foundation-model-stack)
 * [Gradio](https://github.com/gradio-app/gradio)
 * [three.js](https://github.com/mrdoob/three.js)
+* [MeshPad](https://github.com/DerKleineLi/meshpad-release)
 
 
-## BibTeX
-```
-@article{li2025meshpad,
-  title={MeshPad: Interactive Sketch Conditioned Artist-Reminiscent Mesh Generation and Editing},
-  author={Li, Haoxuan and Erkoc, Ziya and Li, Lei and Sirigatti, Daniele and Rozov, Vladyslav and Dai, Angela and Nie{\ss}ner, Matthias},
-  journal={arXiv preprint arXiv:2503.01425},
-  year={2025}
-}
-```
