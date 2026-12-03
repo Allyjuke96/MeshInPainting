@@ -35,7 +35,16 @@ export PYOPENGL_PLATFORM=egl
 export DATA_ROOT=../../processed_dataset_real
 ```
 
-Set `DATA_ROOT` to your triangulated OBJ dataset, with files under `train/<class>/.../*.obj` and `val/<class>/.../*.obj`. The full dataset and trained weights are stored outside Git. Download `addition.pth` and `speculator.pth` from the [Google Drive folder for the `ss_ctrl` model weights](https://drive.google.com/drive/folders/1S_DeUNLXBwVqcBWwds-QkvBrrX1ZUQl7?usp=sharing) and place them in `output/ss_ctrl/` alongside `args.yaml`.
+Set `DATA_ROOT` to your triangulated OBJ dataset, with files under `train/<class>/.../*.obj` and `val/<class>/.../*.obj`. The full dataset is stored outside Git.
+
+### Download the model weights
+
+The [shared Google Drive folder](https://drive.google.com/drive/folders/1S_DeUNLXBwVqcBWwds-QkvBrrX1ZUQl7?usp=drive_link) contains two subfolders, `ss_ctrl/` and `spec_long/`. Copy the subfolder for the model you want to use into `output/`. For inference, place the matching `args.yaml` alongside the weights.
+
+| Drive subfolder | Local directory | Required weight files |
+| --- | --- | --- |
+| `ss_ctrl/` (model without a speculator) | `output/ss_ctrl/` | `addition.pth` |
+| `spec_long/` (model with a jointly trained speculator) | `output/spec_long/` | `addition.pth`, `speculator.pth` |
 
 ## 1. Select a class-balanced dataset of meshes with up to 300 faces
 
@@ -56,16 +65,15 @@ accelerate launch --num_machines 1 --num_processes 1 --mixed_precision fp16 trai
     --data_root "$DATA_ROOT" --dataset obj_folder_dataset --cond_mode sketch \
     --select balanced --max_faces 300 --max_per_class 60 --min_per_class 8 --seed 0 \
     --pretrained_transformer_weights output/ss_ctrl/addition.pth \
-    --pretrained_speculator_weights output/ss_ctrl/speculator.pth \
     --checkpoint_dir output/ss_ctrl_finetune \
     --precision fp16 --batchsize_per_gpu 4 --gradient_accumulation_steps 2 \
     --max_epoch 100 --base_lr 3e-5 --final_lr 1e-6 --ss_max 0 \
     --log_every 20 --eval_every_iteration 1280
 ```
 
-Fine-tuning initializes both networks from the October checkpoint, starts a new optimizer and learning-rate schedule, and saves the new weights to `output/ss_ctrl_finetune/`. The historical run used a strict face cutoff. To reproduce its selection exactly, use `--face_limit_exclusive 300` in place of `--max_faces 300`.
+Fine-tuning loads the decoder from `addition.pth`, starts a new optimizer and learning-rate schedule, and saves the new weights to `output/ss_ctrl_finetune/`. The historical run used a strict face cutoff. To reproduce its selection exactly, use `--face_limit_exclusive 300` in place of `--max_faces 300`.
 
-## 3. Generate meshes with the October checkpoint
+## 3. Generate meshes with the checkpoint for the model without a speculator
 
 ```bash
 python generate_meshes.py \
@@ -75,6 +83,44 @@ python generate_meshes.py \
 ```
 
 Inference reads the architecture and class quotas from `args.yaml`, renders sketches of the selected validation objects, and exports each successful prediction as `00_gen.obj`, `01_gen.obj`, and so on. It also saves the input sketch, reference rendering and predicted rendering for the first three objects. Greedy inference uses `addition.pth` alone. To test the fine-tuned weights, set `--weights output/ss_ctrl_finetune/addition.pth` and choose a fresh output directory.
+
+## Train and generate with the joint sketch model (`spec_long`)
+
+`spec_long` uses sketches and trains the decoder and speculator together. The original run started from `spec_joint`. Its checkpoint is the one used for the warm-start column in `COMPARISON_long_a.png`.
+
+### Continue training from the saved `spec_long` weights
+
+Run this from the project root after the installation steps above. It loads both sets of weights, starts a new optimizer and learning-rate schedule, and writes checkpoints to a separate directory. The historical dataset selection used fewer than 300 faces and at most 1,800 AMT tokens per mesh.
+
+```bash
+accelerate launch --num_machines 1 --num_processes 1 --mixed_precision fp16 train_addition.py \
+    --data_root "$DATA_ROOT" --dataset obj_folder_dataset --cond_mode sketch \
+    --select balanced --face_limit_exclusive 300 --max_token 1800 \
+    --min_per_class 8 --max_per_class 60 --seed 0 \
+    --pretrained_transformer_weights output/spec_long/addition.pth \
+    --pretrained_speculator_weights output/spec_long/speculator.pth \
+    --joint_speculator --lr_scale_speculator 5.0 \
+    --checkpoint_dir output/spec_long_finetune \
+    --precision fp16 --batchsize_per_gpu 4 --gradient_accumulation_steps 2 \
+    --max_epoch 500 --base_lr 3e-5 --final_lr 1e-6 --ss_max 0 \
+    --log_every 20 --eval_every_iteration 1280
+```
+
+`--max_epoch` sets the budget for this new run. To start from the same weights as the original `spec_long` run, point both `--pretrained_*` arguments at the corresponding files in `output/spec_joint/`.
+
+### Generate meshes with the saved decoder and speculator
+
+Keep `args.yaml`, `addition.pth` and `speculator.pth` together in `output/spec_long/`. The command below uses greedy decoding with the speculator predicting Y and Z. It writes up to eight validation meshes and previews for the first three objects.
+
+```bash
+MESHPAD_SPECULATOR=1 python generate_meshes.py \
+    --weights output/spec_long/addition.pth \
+    --speculator output/spec_long/speculator.pth \
+    --data_root "$DATA_ROOT" --split val --seed 0 --limit 8 --max_images 3 \
+    --out demo/outputs/spec_long_val
+```
+
+To evaluate your fine-tuned model with the same generation command, use both weight files from `output/spec_long_finetune/` and a fresh output directory.
 
 ## Evaluation and other experiments
 
