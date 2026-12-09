@@ -27,7 +27,7 @@ fetch_library fms https://github.com/foundation-model-stack/foundation-model-sta
 fetch_library fms_extras https://github.com/foundation-model-stack/fms-extras.git 16339f7c82255983d20dabf4807d124133be1d1c
 ```
 
-Set these variables in each new shell. Torch Hub downloads the RADIO `radio_v2.5-h` encoder on first use. Offline runs require a populated Torch Hub cache.
+Set these variables in each new shell. For the sketch models, Torch Hub downloads the RADIO `radio_v2.5-h` encoder on first use. Offline runs require a populated Torch Hub cache.
 
 ```bash
 export PYTHONPATH="$PWD:$PWD/third_party/MeshAnythingV2:$PWD/third_party/fms:$PWD/third_party/fms_extras${PYTHONPATH:+:$PYTHONPATH}"
@@ -45,6 +45,8 @@ The [shared Google Drive folder](https://drive.google.com/drive/folders/1S_DeUNL
 | --- | --- | --- |
 | `ss_ctrl/` (model without a speculator) | `output/ss_ctrl/` | `addition.pth` |
 | `spec_long/` (model with a jointly trained speculator) | `output/spec_long/` | `addition.pth`, `speculator.pth` |
+
+Point-cloud checkpoint: [Download the `spec_point_cloud_cong` weights from Google Drive](https://drive.google.com/drive/folders/1WW4mzXnNpmFq1FFyuL2MgClk4CKbvMoR?usp=drive_link).
 
 ## 1. Select a class-balanced dataset of meshes with up to 300 faces
 
@@ -121,6 +123,29 @@ MESHPAD_SPECULATOR=1 python generate_meshes.py \
 ```
 
 To evaluate your fine-tuned model with the same generation command, use both weight files from `output/spec_long_finetune/` and a fresh output directory.
+
+## Generate meshes with the joint point-cloud model (`spec_point_cloud_cong`)
+
+This MeshInPainting variant conditions its compact decoder on a point cloud using the frozen encoder from MeshAnything V2. The decoder and the Y/Z speculator were initialized from `spec_joint` and trained together on point clouds.
+
+[Download the point-cloud model weights](https://drive.google.com/drive/folders/1WW4mzXnNpmFq1FFyuL2MgClk4CKbvMoR?usp=drive_link) and arrange the required files under the project root as shown below.
+
+| Local directory | Files |
+| --- | --- |
+| `output/spec_point_cloud_cong/` | The matching `args.yaml`, `addition.pth` and `speculator.pth` from the point-cloud run |
+| `external_weights/` | `point_encoder_ma2.pth`, the point-encoder weights extracted from the MeshAnything V2 checkpoint |
+
+After completing the Linux setup above, run the following command from the project root. `DATA_ROOT` points to the triangulated OBJ dataset. The generator samples 8,192 surface points with their normals from each selected mesh in the validation split. The saved `args.yaml` selects `cond_mode: point_cloud`.
+
+```bash
+MESHPAD_SPECULATOR=1 python generate_meshes.py \
+    --weights output/spec_point_cloud_cong/addition.pth \
+    --speculator output/spec_point_cloud_cong/speculator.pth \
+    --data_root "$DATA_ROOT" --split val --seed 0 --limit 8 --max_images 0 \
+    --out demo/outputs/spec_point_cloud_cong_val
+```
+
+This runs greedy decoding with the speculator predicting Y and Z. Each successful prediction is written to the output directory as `00_gen.obj`, `01_gen.obj`, and so on.
 
 ## Evaluation and other experiments
 
